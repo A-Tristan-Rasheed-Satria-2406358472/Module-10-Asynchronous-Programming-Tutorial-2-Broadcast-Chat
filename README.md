@@ -33,7 +33,7 @@ cargo run --bin server
 Output yang diharapkan:
 
 ```text
-listening on port 2000
+listening on port 8080
 ```
 
 #### B. Jalankan 3 client (di 3 terminal terpisah)
@@ -129,3 +129,28 @@ Setelah kedua sisi diubah ke port `8080`, aplikasi tetap berjalan normal:
 ### (5) Screenshot hasil percobaan
 
 ![Broadcast Chat Run 2](pics/2-2.png)
+
+## Reflection 2.3
+
+### Small changes: add sender information in client output
+
+Pada bagian ini saya melakukan modifikasi kecil di sisi client supaya alur pengiriman pesan lebih mudah dipahami saat banyak terminal aktif.
+
+Perubahan di client.rs:
+
+1. Pesan dari server diparsing dari format broadcast `[{sender}] message`.
+2. Client menampilkan ulang dengan format yang lebih jelas:
+   - `From <ip:port>: <message>`
+3. Tujuannya supaya informasi pengirim langsung terbaca tanpa format kurung siku mentah.
+
+### Why I changed it
+
+Alasan perubahan ini:
+
+- Mempermudah tracing aliran message saat 3 client berjalan bersamaan.
+- Membuat pembeda yang jelas antara pesan sendiri dan pesan dari client lain.
+- Membantu verifikasi bahwa mekanisme broadcast berjalan benar (pesan dari satu client tersebar ke semua client).
+
+### Screenshot hasil percobaan
+
+![Broadcast Chat Run 3](pics/2-3.png)

@@ -4,6 +4,17 @@ use http::Uri;
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio_websockets::{ClientBuilder, Message};
 
+fn split_sender_and_body(text: &str) -> (&str, &str) {
+    if let Some(closing) = text.find(']') {
+        if text.starts_with('[') {
+            let sender = &text[1..closing];
+            let body = text[closing + 1..].trim_start();
+            return (sender, body);
+        }
+    }
+    ("unknown", text)
+}
+
 #[tokio::main]
 async fn main() -> Result<(), tokio_websockets::Error> {
     let (mut ws_stream, _) =
@@ -14,7 +25,8 @@ async fn main() -> Result<(), tokio_websockets::Error> {
     let stdin = tokio::io::stdin();
     let mut stdin = BufReader::new(stdin).lines();
 
-    println!("Connected to chat server. Type a message and press Enter.");
+    println!("Connected to chat server.");
+    println!("Type a message and press Enter.");
 
     loop {
         tokio::select! {
@@ -40,7 +52,8 @@ async fn main() -> Result<(), tokio_websockets::Error> {
                     Some(Ok(msg)) => {
                         if msg.is_text() {
                             if let Some(text) = msg.as_text() {
-                                println!("{text}");
+                                let (sender, body) = split_sender_and_body(text);
+                                println!("From {sender}: {body}");
                             }
                         } else if msg.is_close() {
                             println!("Server closed the connection");
